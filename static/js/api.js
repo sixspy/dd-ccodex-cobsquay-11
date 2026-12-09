@@ -98,5 +98,11 @@
     cutProbe(id, body) {
       return request("/api/cuts/" + id + "/probe", { method: "POST", body: body || {} });
     },
+    cut11State() {
+      return request("/api/cuts/11/state");
+    },
+    cut11Drafts() {
+      return request("/api/cuts/11/drafts");
+    },
   };
 })();

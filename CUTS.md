@@ -1,6 +1,15 @@
 # cobsquay 十五刀（填充帧 · 仅 stuffing 线）
 
-默认行为：`POST /api/cuts/{id}/probe` 返回 `pending`，不写正式吊次册。
+默认行为：其余十四刀 `POST /api/cuts/{id}/probe` 返回 `pending`，不写正式吊次册。
+
+**刀11（cobsquay-11 / 样本 QY-ESC-EDGE-11）已落地**：主链路口径锁定
+`B_sandbox_draft`（乙路径，当班不改口）——断在 ESC(0xDB) 与后继字节缝上的
+半截转义只进填充帧沙箱 `sandbox_drafts` 未齐草稿；正式吊次册在后继字节到齐、
+整帧闭合、COBS 通过前零增，到齐后经 `HoistService.commit_formal` 唯一闸门
+一次写入。`POST /api/cuts/11/probe` 返回 green/red 同源报告（半转义面 /
+残片入册面 / 首段完成面），并内含：半截 EOF 转拒帧廊、两路交错争用并发提交、
+全切口重放等价矩阵与耗时预算。复现：`python scripts/repro_cut11.py --local`
+或 `--server http://127.0.0.1:14811`；测试：`pytest tests/test_cut_11_esc_boundary.py`。
 
 | 刀号 | 切口 | 说明 |
 | --- | --- | --- |
@@ -14,7 +23,7 @@
 | 8 | 交错ESC双写 | 交错 ESC 序列禁双写正式区 |
 | 9 | 版本未登记 | 版本未登记禁升册 |
 | 10 | 填充长度谎称 | 填充长度谎称禁跳游标 |
-| 11 | 断在ESC边界 | 断在 ESC 边界禁半转义入册 |
+| 11 | 断在ESC边界 | 断在 ESC 边界禁半转义入册（**已实现：乙口径沙箱草稿 + 三面同源绿**） |
 | 12 | 双沙箱争用 | 双沙箱争用禁双成正式 |
 | 13 | 吊次日志半写恢复 | 吊次日志半写恢复禁丢已确认序 |
 | 14 | 线速预算越阈齐套绿 | 线速预算越阈禁标齐套绿 |

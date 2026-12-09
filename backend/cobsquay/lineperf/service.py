@@ -6,6 +6,7 @@ from typing import Any
 
 from cobsquay import db
 from cobsquay.lineperf.budget_rules import budget_for_lane, kit_green_allowed, stability_label
+from cobsquay.lineperf.segment_gate import gate_snapshot
 from cobsquay.berth.service import BerthService
 
 
@@ -69,4 +70,6 @@ class LinePerfService:
         return {
             "samples": samples,
             "aggregate": dict(agg) if agg else {},
+            # 刀11：首段完成闸门与线速采样同源展示；未齐草稿不得亮首段完成。
+            "segment_gate": gate_snapshot(),
         }

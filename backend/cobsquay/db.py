@@ -23,9 +23,10 @@ def ensure_data_dir(path: str) -> None:
 def connect() -> sqlite3.Connection:
     path = db_path()
     ensure_data_dir(path)
-    conn = sqlite3.connect(path, check_same_thread=False)
+    conn = sqlite3.connect(path, check_same_thread=False, timeout=15.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA busy_timeout = 15000")
     return conn
 
 
@@ -124,6 +125,56 @@ CREATE TABLE IF NOT EXISTS hoist_audit (
     actor TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- 刀11：填充帧沙箱的未齐草稿（半截 ESC 的唯一合法存身处，乙口径）。
+CREATE TABLE IF NOT EXISTS sandbox_drafts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sample_id TEXT NOT NULL,
+    stream_id TEXT NOT NULL,
+    caliber TEXT NOT NULL,
+    state TEXT NOT NULL,
+    received_hex TEXT NOT NULL,
+    pending_esc_offset INTEGER,
+    decoded_inner_hex TEXT,
+    formal_count_before INTEGER,
+    formal_count_after INTEGER,
+    commit_entry_id INTEGER,
+    note TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- 刀11：每次复现演练的同源终态报告（三面判定由同一次演练事件派生）。
+CREATE TABLE IF NOT EXISTS cut11_runs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sample_id TEXT NOT NULL,
+    caliber TEXT NOT NULL,
+    status TEXT NOT NULL,
+    report_json TEXT NOT NULL,
+    formal_before INTEGER,
+    formal_after INTEGER,
+    replay_elapsed_ms REAL,
+    replay_budget_ms REAL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- 刀11：吊段里程碑 / 首段完成闸门的事实源（线速稳定板读它，不读草稿）。
+CREATE TABLE IF NOT EXISTS segment_milestones (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sample_id TEXT NOT NULL,
+    stream_id TEXT NOT NULL,
+    segment_key TEXT NOT NULL,
+    phase TEXT NOT NULL,
+    first_segment_complete INTEGER NOT NULL DEFAULT 0,
+    source_kind TEXT NOT NULL,
+    source_ref TEXT,
+    detail TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_sandbox_drafts_sample ON sandbox_drafts(sample_id, id DESC);
+CREATE INDEX IF NOT EXISTS idx_cut11_runs_sample ON cut11_runs(sample_id, id DESC);
+CREATE INDEX IF NOT EXISTS idx_segment_milestones_key ON segment_milestones(segment_key, id DESC);
 """
 
 
